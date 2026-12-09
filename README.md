@@ -1,5 +1,13 @@
 # Seoul Daylight Lab
 
+[**공개 대시보드 열기**](https://seoul-daylight-hvac.pages.dev/)
+
+2025년 서울 기상자료를 바탕으로 계산한 192개 조합을 설치나 로그인 없이 브라우저에서 비교할 수 있습니다.
+
+- [작업면 조도 히트맵](https://seoul-daylight-hvac.pages.dev/#workplane-map)에서 실제 등기구 배광을 적용한 두 배치의 조도와 균제도(U₀)를 비교합니다.
+- [ASOS·ERA5 비교](https://seoul-daylight-hvac.pages.dev/#weather-comparison)에서 기상자료에 따른 연간 전력·피크 편차와 결측 보완 내역을 확인합니다.
+- [파레토 산점도](https://seoul-daylight-hvac.pages.dev/#tradeoffs)에서 연간 전력과 동시 피크를 비교하고, 점을 눌러 해당 설계 조합을 선택할 수 있습니다.
+
 서울 남향 오피스에서 주광 디밍으로 조명 전력을 줄일 때 냉방, 난방, 연중 피크 전력이 얼마나 달라지는지 비교했습니다. 시간별 열평형과 구역별 주광·전기조명 계산부터 192개 설계 조합의 비교, XGBoost·SHAP 분석, Cloudflare Pages용 대시보드까지 Python으로 재현할 수 있습니다.
 
 **데이터 상태** · 2025년 서울 ASOS(108) 관측 CSV와 API XML을 사용했습니다. CSV 8,736시간에 XML의 1월 1일 00시 1건을 합쳤습니다. CSV에서 빠진 12월 31일 01~23시의 기온 23건과 주간 일사 결측 18건은 같은 해 Open-Meteo / ECMWF ERA5로 보완했습니다. 일사 보완은 9월 13일 9건과 12월 31일 9건입니다. 대체된 시각은 `data/seoul_hourly_weather.json`과 대시보드 결과 JSON에서 확인할 수 있습니다.
