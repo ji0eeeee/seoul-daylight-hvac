@@ -13,7 +13,8 @@
 <p align="center">
   <a href="https://seoul-daylight-hvac.pages.dev/#workplane-map">작업면 조도·균제도</a> ·
   <a href="https://seoul-daylight-hvac.pages.dev/#weather-comparison">ASOS·ERA5 비교</a> ·
-  <a href="https://seoul-daylight-hvac.pages.dev/#tradeoffs">파레토 산점도</a>
+  <a href="https://seoul-daylight-hvac.pages.dev/#tradeoffs">파레토 산점도</a> ·
+  <a href="#모바일-로딩-성능">모바일 로딩 성능</a>
 </p>
 
 [대표 주간 미리보기](docs/weekly-preview.png) · [ASOS·ERA5 비교 화면](docs/weather-preview.png) · [설계 리포트 미리보기](docs/report-preview.png) · [설계 리포트 PDF 예시](docs/design-report-example.pdf)
@@ -25,6 +26,21 @@
 **데이터 상태** · 2025년 서울 ASOS(108) 관측 CSV와 API XML을 사용했습니다. CSV 8,736시간에 XML의 1월 1일 00시 1건을 합쳤습니다. CSV에서 빠진 12월 31일 01~23시의 기온 23건과 주간 일사 결측 18건은 같은 해 Open-Meteo / ECMWF ERA5로 보완했습니다. 일사 보완은 9월 13일 9건과 12월 31일 9건입니다. 대체된 시각은 `data/seoul_hourly_weather.json`과 대시보드 결과 JSON에서 확인할 수 있습니다.
 
 **핵심 결과** · 기본 디밍 조합에서 ASOS 기반 결과는 ERA5 대비 연간 조명·냉난방 전력이 **+3.6%**(1,356.4 vs 1,309.1 kWh/년), 연중 동시 피크가 **+10.2%**(10.95 vs 9.93 kW)였습니다. 상대편차의 분모는 ERA5 결과입니다. 이 조합에서 연간 합계보다 피크의 상대편차가 컸으므로, 설비 용량을 검토할 때 기상자료에 따른 피크 민감도를 별도로 확인할 필요가 있습니다.
+
+## 모바일 로딩 성능
+
+개선 전후 Git 커밋을 동일한 모바일 환경에서 각각 5회 실행한 중앙값입니다.
+
+| 프로젝트 | 첫 화면 요소 표시 (FCP) | 첫 분석 결과 표시 | 초기 JSON 전송량 |
+| --- | ---: | ---: | ---: |
+| Seoul Daylight Lab | 0.50 초 → 0.48 초 | 5.10 초 → 2.09 초 (59.1% 감소) | 396.0 KB → 36.3 KB (90.8% 감소) |
+| Seoul BIPV Lab | 0.53 초 → 0.56 초 | 5.87 초 → 1.58 초 (73.1% 감소) | 736.6 KB → 30.7 KB (95.8% 감소) |
+
+- **측정 환경** · Chromium 156 모바일 에뮬레이션(390 × 844, DPR 3), 다운로드 1.6 Mbps, 업로드 0.75 Mbps, 요청 지연 150 ms, CPU 4배 감속. 매회 새 브라우저 컨텍스트에서 캐시를 비활성화했습니다. 개선 전후의 정적 파일은 같은 로컬 HTTP/2 서버에서 Brotli 품질 5로 제공했습니다. 동일한 Chart.js 파일과 시스템 폰트를 사용했습니다.
+- **지표** · FCP는 브라우저가 처음 콘텐츠를 그린 시각입니다. 첫 분석 결과 표시는 Daylight의 기본 작업면 균제도 또는 BIPV의 초기 에너지 수치가 준비된 뒤 화면이 갱신될 때까지의 시간입니다. 초기 JSON 전송량은 클릭이나 스크롤 없이 초기 요청이 끝날 때까지 받은 Brotli 압축 JSON 본문 합계입니다. KB는 1,000바이트입니다.
+- **비교 커밋** · Daylight `2409b27` → `eb930c6`, BIPV `23b38d2` → `f227e7b`. CSV의 20개 행에 개별 실행의 시간(ms), JSON 요청 수, 압축·비압축 바이트와 전체 리소스 본문 바이트를 기록했습니다.
+
+[모바일 벤치마크 원본 CSV](docs/mobile-benchmark.csv)
 
 ## 실행
 
