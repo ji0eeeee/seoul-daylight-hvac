@@ -16,6 +16,8 @@
   <a href="https://seoul-daylight-hvac.pages.dev/#tradeoffs">파레토 산점도</a>
 </p>
 
+[대표 주간 미리보기](docs/weekly-preview.png) · [ASOS·ERA5 비교 화면](docs/weather-preview.png) · [설계 리포트 미리보기](docs/report-preview.png) · [설계 리포트 PDF 예시](docs/design-report-example.pdf)
+
 ## 프로젝트 개요
 
 서울 남향 오피스에서 주광 디밍으로 조명 전력을 줄일 때 냉방, 난방, 연중 피크 전력이 얼마나 달라지는지 비교했습니다. 시간별 열평형과 구역별 주광·전기조명 계산부터 192개 설계 조합의 비교, XGBoost·SHAP 분석, Cloudflare Pages용 대시보드까지 Python으로 재현할 수 있습니다.
@@ -183,7 +185,11 @@ GitHub에 이 디렉터리를 저장소로 올린 뒤, Cloudflare **Workers & Pa
 - `data/seoul_hourly_weather.json`의 입력 해시와 ERA5 보완 시각, `web/data/results.json`의 출처 및 피크 편차를 확인합니다.
 - GitHub 저장소를 Pages에 연결한 뒤 빌드 명령은 공란, Framework preset은 **None**, 출력 디렉터리는 **`web`**으로 지정합니다. 로컬에서 `python -m http.server 3000 --directory web`으로 같은 정적 디렉터리를 검증할 수 있습니다.
 
-배포 디렉터리에는 HTML·CSS·JS, Chart.js CDN을 사용하는 그래프, PNG 3장, `web/data/results.json`이 포함됩니다. API 키는 데이터 수집 단계에서만 사용하며 Pages 설정에 추가할 필요가 없습니다. 시뮬레이션을 재실행한 뒤 JSON과 PNG를 함께 갱신해 배포합니다. 이 README의 표는 위에 명시된 2025년 서울 ASOS 및 ERA5 결측 보완 실행을 기록합니다.
+초기 요약 JSON은 12.89 MB에서 0.21 MB로 줄었습니다(비압축 기준). 시나리오별 4계절 시계열, 작업면 지도와 개별 SHAP·기상 비교값은 `web/data/profiles/`에 나뉘어 있으며, 브라우저는 선택한 설계의 상세 파일만 요청합니다. 대표 주간이 보이거나 지도에서 기준과 선택을 비교할 때는 기준 설계의 상세 파일도 요청합니다. 기존 수치의 정밀도를 유지했습니다.
+
+시나리오 결과에서 **1페이지 설계 리포트**를 열면 현재 선택과 기준의 연간 전력 및 피크 시각, 선택한 계절·시각의 작업면 조도와 균제도를 인쇄하거나 PDF로 저장할 수 있습니다.
+
+Pages에는 `web/` 전체를 배포합니다. API 키는 데이터 수집 단계에서 사용합니다. 시뮬레이션을 다시 실행하면 요약 JSON과 상세 파일, PNG가 함께 갱신됩니다. 이 README의 표는 위에 명시된 2025년 서울 ASOS 및 ERA5 결측 보완 실행을 기록합니다.
 
 | 파일 | 역할 |
 | --- | --- |
@@ -194,5 +200,7 @@ GitHub에 이 디렉터리를 저장소로 올린 뒤, Cloudflare **Workers & Pa
 | `simulator.py` | 시간별 조도·RC 부하, 192개 설계 조합 집계 |
 | `analyze_shap.py` | 교차검증·SHAP, PNG·JSON 생성 |
 | `data/case_results.csv` | 192개 물리 시뮬레이션 요약 |
-| `web/data/results.json` | 설계 조합, 4계절 × 168시간 전력·구역별 조도 프로파일, DA·UDI, 전역·개별 SHAP |
+| `web/data/results.json` | 설계 요약, DA·UDI, 전역 SHAP, 상세 파일 인덱스 |
+| `web/data/profiles/` | 설계별 4계절 × 168시간 전력 및 구역별 조도, 작업면 지도, 개별 SHAP 및 ASOS·ERA5 비교 |
+| `web/report.html` | 선택 조건을 반영하는 1페이지 인쇄·PDF용 리포트 |
 | `tests/` | 데이터 검사, ASOS 페이지 처리, 물리 정상 동작 검증 |

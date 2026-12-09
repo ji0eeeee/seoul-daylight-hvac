@@ -213,3 +213,7 @@ select { background: var(--surface); border: 1px solid #c6d3e6; border-radius: 7
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+.chart-frame canvas { display: block; max-width: 100%; }
+
+.report-link { color: #244aab; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }

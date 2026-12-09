@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script defer src="dashboard-data.js"></script>
+  <script defer src="workplane-map.js"></script>
   <script defer src="dashboard.js"></script>
 </head>
 <body>
@@ -47,7 +49,7 @@
     <section class="workplane anchored" id="workplane-map" aria-labelledby="map-title" hidden>
       <div class="map-heading">
         <h2 id="map-title">조도 분포</h2>
-        <p id="map-date"></p>
+        <p id="map-date" aria-live="polite"></p><button id="detail-retry" type="button" class="text-button" hidden>상세 결과 다시 시도</button>
       </div>
       <div class="map-controls">
         <div class="segments" id="map-mode" aria-label="히트맵 비교 방식"></div>
@@ -121,6 +123,7 @@
         <section aria-labelledby="result-title">
           <div class="section-head">
             <div><h2 id="result-title">시나리오 결과</h2><p id="scenario-description"></p></div>
+            <a class="report-link" id="report-link" href="report.html">1페이지 설계 리포트</a>
           </div>
           <div class="kpis" aria-live="polite">
             <article class="panel kpi"><h3>연간 전력 사용량</h3><div class="kpi-value"><strong id="annual-value">—</strong> <span>kWh/년</span></div><p class="change" id="annual-delta"></p></article>
@@ -145,7 +148,7 @@
 
         <section class="panel chart-panel anchored" id="profiles" aria-labelledby="profiles-title">
           <div class="panel-head">
-            <div><h3 id="profiles-title">계절별 대표 주간 프로파일</h3><p id="week-date"></p></div>
+            <div><h3 id="profiles-title">계절별 대표 주간 프로파일</h3><p id="week-date" aria-live="polite"></p><button id="week-retry" type="button" class="text-button" hidden>대표 주간 다시 시도</button></div>
             <div class="segments season" id="season-options" aria-label="계절"></div>
           </div>
           <div class="chart-frame weekly-chart"><canvas id="weekly-chart" role="img" aria-label="계절별 168시간 전력 사용 프로파일"></canvas></div>
@@ -216,7 +219,7 @@
 
     <footer class="footer">
       <div><span class="footer-brand">Seoul Daylight Lab</span><p id="source-text">서울 시간별 기상 · 단일 존 RC 모델</p></div>
-      <div class="footer-links"><a id="source-link" hidden>기상 데이터 출처 ↗</a><a href="data/results.json">결과 JSON ↗</a><a href="https://github.com/ji0eeeee/seoul-daylight-hvac">GitHub ↗</a></div>
+      <div class="footer-links"><a id="source-link" hidden>기상 데이터 출처 ↗</a><a href="data/results.json">요약 JSON ↗</a><a href="https://github.com/ji0eeeee/seoul-daylight-hvac">GitHub ↗</a></div>
     </footer>
   </main>
 </body>

@@ -23,6 +23,9 @@ const defaults = {season: 'summer', shapMode: 'local', comparison: 'fixed', illu
 const state = {...defaults};
 let results;
 let caseIndex;
+let detailVersion = 0;
+let weeklyVisible = false;
+let loadedDetail;
 
 function caseKey(spec) {
   return results.feature_order.map((feature) => spec[feature]).join('|');
@@ -79,13 +82,13 @@ function bindControls(defaultCase) {
     state.illuminance, (value) => {
       state.illuminance = value;
       press('illuminance-options', value);
-      drawLighting(currentPair().selected);
+      if (loadedDetail) drawLighting(currentPair().selected, loadedDetail.seasons[state.season]);
     });
   options('map-mode', [['layout', '배치 비교'], ['baseline', '기준·선택'], ['daylight', '주광·합산']],
     state.mapMode, (value) => {
       state.mapMode = value;
       press('map-mode', value);
-      drawMaps(currentPair());
+      refreshDetails();
     });
   options('map-hour', [[0, '09시'], [1, '12시'], [2, '15시']], state.mapHour, (value) => {
     state.mapHour = value;
@@ -101,7 +104,7 @@ function bindControls(defaultCase) {
   options('shap-options', [['local', '선택 조합'], ['global', '전체 조합']], state.shapMode, (value) => {
     state.shapMode = value;
     press('shap-options', value);
-    drawShap(currentPair().selected);
+    drawShap(loadedDetail);
   });
   byId('reset').addEventListener('click', () => {
     Object.assign(state, defaultCase, defaults);
@@ -116,10 +119,7 @@ function setSeason(season) {
   state.season = season;
   press('season-options', season);
   press('map-season', season);
-  const pair = currentPair();
-  drawWeekly(pair);
-  drawLighting(pair.selected);
-  drawMaps(pair);
+  refreshDetails();
 }
 
 function syncControls() {
@@ -230,10 +230,8 @@ function drawPeak({selected, base}) {
   });
 }
 
-function drawWeekly({selected, base}) {
+function drawWeekly(profile, ref) {
   const week = results.weeks[state.season];
-  const profile = results.profiles[selected.id][state.season];
-  const ref = results.profiles[base.id][state.season];
   byId('week-date').textContent = `${week.start.slice(0, 10)} ~ ${week.end.slice(0, 10)} · 168시간`;
   const datasets = uses.map((use) => ({
     label: useNames[use], data: profile[use], borderColor: useColors[use],
@@ -268,9 +266,9 @@ function drawWeekly({selected, base}) {
   });
 }
 
-function drawLighting(selected) {
+function drawLighting(selected, profile) {
   const week = results.weeks[state.season];
-  const {workplane} = results.profiles[selected.id][state.season];
+  const {workplane} = profile;
   const {target_lux: target, zones, udi_lux: udi} = results.lighting_model;
   byId('lighting-week').textContent = `${seasonNames[state.season]} 대표 주간 · ${week.start.slice(0, 10)} ~ ${week.end.slice(0, 10)} · 재실 시간`;
   byId('da-threshold').textContent = `≥ ${number(target)} lx`;
@@ -318,86 +316,12 @@ function drawLighting(selected) {
   });
 }
 
-const luxPalette = [[0, [239, 242, 247]], [233, [87, 143, 204]],
-  [466, [37, 70, 152]], [700, [19, 34, 76]]];
-
-function luxColor(value) {
-  const upper = luxPalette.findIndex(([threshold]) => threshold > value);
-  if (upper === -1) return 'rgb(19, 34, 76)';
-  const [min, from] = luxPalette[upper - 1];
-  const [max, to] = luxPalette[upper];
-  const weight = (value - min) / (max - min);
-  return `rgb(${from.map((channel, i) => Math.round(channel + weight * (to[i] - channel))).join(',')})`;
-}
-
-function paintMap(canvas, values, layout, scenario) {
-  const context = canvas.getContext('2d');
-  const model = results.lighting_model;
-  const [xs, ys] = model.grid;
-  const [width, depth] = model.room;
-  const left = 40, top = 33, scale = 38;
-  const mapWidth = 460, mapHeight = 305;
-  context.setTransform(canvas.width / mapWidth, 0, 0, canvas.height / mapHeight, 0, 0);
-  const cellWidth = (xs[1] - xs[0]) * scale;
-  const cellHeight = (ys[1] - ys[0]) * scale;
-  context.clearRect(0, 0, mapWidth, mapHeight);
-  context.fillStyle = '#f2f5fa';
-  context.fillRect(left, top, width * scale, depth * scale);
-  values.forEach((lx, index) => {
-    const x = xs[index % xs.length], y = ys[Math.floor(index / xs.length)];
-    context.fillStyle = luxColor(lx);
-    context.fillRect(left + x * scale - cellWidth / 2, top + y * scale - cellHeight / 2,
-      cellWidth + 0.5, cellHeight + 0.5);
-  });
-  context.strokeStyle = '#91a6cf';
-  context.setLineDash([4, 4]);
-  for (const y of [depth / 3, 2 * depth / 3]) {
-    context.beginPath();
-    context.moveTo(left, top + y * scale);
-    context.lineTo(left + width * scale, top + y * scale);
-    context.stroke();
-  }
-  context.setLineDash([]);
-  context.strokeStyle = '#354c70';
-  context.strokeRect(left, top, width * scale, depth * scale);
-  context.lineWidth = 4;
-  context.beginPath();
-  context.moveTo(left + width * 0.1 * scale, top);
-  context.lineTo(left + width * 0.9 * scale, top);
-  context.stroke();
-  context.lineWidth = 1;
-  for (const [x, y] of model.layouts[layout]) {
-    context.beginPath();
-    context.arc(left + x * scale, top + y * scale, 4, 0, Math.PI * 2);
-    context.fillStyle = 'white';
-    context.fill();
-    context.strokeStyle = '#142a4d';
-    context.stroke();
-  }
-  context.fillStyle = '#45536a';
-  context.font = '12px sans-serif';
-  context.textAlign = 'center';
-  context.fillText(`남향 창면 · WWR ${number(100 * scenario.wwr)}%`, left + width * scale / 2, 21);
-  context.fillText(`폭 ${width} m · 깊이 ${depth} m`, left + width * scale / 2, top + depth * scale + 24);
-  canvas.onpointermove = (event) => {
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * mapWidth / rect.width;
-    const y = (event.clientY - rect.top) * mapHeight / rect.height;
-    const column = Math.round(((x - left) / scale - xs[0]) / (xs[1] - xs[0]));
-    const row = Math.round(((y - top) / scale - ys[0]) / (ys[1] - ys[0]));
-    canvas.title = xs[column] !== undefined && ys[row] !== undefined
-      ? `x ${xs[column]} m · 깊이 ${ys[row]} m · ${number(values[row * xs.length + column])} lx` : '';
-  };
-}
-
-function drawMaps({selected, base}) {
-  const current = results.profiles[selected.id][state.season].maps;
-  const reference = results.profiles[base.id][state.season].maps;
+function drawMaps({selected, base}, current, reference) {
   const week = results.weeks[state.season];
   const panels = {
     layout: [['기본 균등 배치', current.uniform, 'uniform', selected],
       ['외곽 분산 배치', current.perimeter, 'perimeter', selected]],
-    baseline: [['기준 조합 · 기본 배치', reference.uniform, 'uniform', base],
+    baseline: [['기준 조합 · 기본 배치', reference?.uniform, 'uniform', base],
       ['선택 조합 · 기본 배치', current.uniform, 'uniform', selected]],
     daylight: [['주광만', current.daylight, 'uniform', selected],
       ['주광 + 전기조명', current.uniform, 'uniform', selected]],
@@ -419,7 +343,7 @@ function drawMaps({selected, base}) {
     byId(`hero-uniformity-${key}`).textContent = uniformity;
     byId(`map-title-${key}`).textContent = title;
     byId(`map-stats-${key}`).textContent = `평균 ${number(average)} lx · 최소 ${number(min)} lx · 최대 ${number(max)} lx · U₀ ${uniformity}`;
-    paintMap(byId(`map-${key}`), values, layout, scenario);
+    paintMap(byId(`map-${key}`), values, layout, scenario, results.lighting_model);
   });
 }
 
@@ -437,7 +361,7 @@ function tableRow(label, values) {
   return row;
 }
 
-function drawWeather(selected) {
+function drawWeather(selected, detail) {
   const comparison = results.weather_comparison;
   const metrics = [
     ['조명', 'lighting_kwh', 'kWh'],
@@ -447,7 +371,7 @@ function drawWeather(selected) {
     ['동시 피크', 'peak_kw', 'kW'],
   ];
   if (comparison) {
-    const row = comparison.by_case[selected.id];
+    const row = detail.weather_comparison;
     const relativeDelta = (key) => {
       const baseline = row[`${key}_era5`];
       if (!baseline) return '—';
@@ -529,8 +453,14 @@ function drawInteraction() {
   });
 }
 
-function drawShap(selected) {
+function drawShap(detail) {
   const local = state.shapMode === 'local';
+  if (local && !detail) {
+    byId('shap-chart').style.visibility = 'hidden';
+    byId('shap-note').textContent = '선택 조합의 상세 결과를 불러오는 중입니다.';
+    return;
+  }
+  byId('shap-chart').style.visibility = '';
   const ordered = [...results.feature_order].sort((a, b) =>
     results.shap.annual.share_pct[b] - results.shap.annual.share_pct[a]);
   const definitions = [
@@ -538,17 +468,15 @@ function drawShap(selected) {
   ];
   const datasets = definitions.map(([key, label, color]) => {
     const stats = results.shap[key];
-    const values = local ? stats.by_case[selected.id].values : stats.mean_abs;
+    const values = local ? detail.shap[key].values : stats.mean_abs;
     const magnitude = local ? Object.values(values).reduce((sum, value) => sum + Math.abs(value), 0) : 1;
     const shares = local ? ordered.map((feature) => magnitude ? 100 * Math.abs(values[feature]) / magnitude : 0)
       : ordered.map((feature) => stats.share_pct[feature]);
     return {label, data: shares, rawValues: ordered.map((feature) => values[feature]),
       unit: stats.unit, backgroundColor: color, borderRadius: 3, maxBarThickness: 13};
   });
-  const annual = results.shap.annual;
-  const peak = results.shap.peak;
   byId('shap-note').textContent = local
-    ? `선택 조합의 검증 폴드 예측은 ${number(annual.by_case[selected.id].prediction)} kWh/년 · ${number(peak.by_case[selected.id].prediction, 2)} kW입니다. 각 막대에서 기여도의 방향과 원 단위를 확인할 수 있습니다.`
+    ? `선택 조합의 검증 폴드 예측은 ${number(detail.shap.annual.prediction)} kWh/년 · ${number(detail.shap.peak.prediction, 2)} kW입니다. 각 막대에서 기여도의 방향과 원 단위를 확인할 수 있습니다.`
     : '192개 홀드아웃 예측의 평균 절대 SHAP입니다. 연간 전력과 피크 전력이 각자 100%가 되도록 환산했습니다.';
   renderChart('shap-chart', 'bar', {labels: ordered.map((feature) => featureNames[feature]), datasets}, {
     indexAxis: 'y',
@@ -566,12 +494,74 @@ function update() {
   kpis(pair);
   drawAnnual(pair);
   drawPeak(pair);
-  drawWeekly(pair);
-  drawLighting(pair.selected);
-  drawMaps(pair);
-  drawWeather(pair.selected);
   drawPareto(pair.selected);
-  drawShap(pair.selected);
+  refreshDetails();
+}
+
+function mapPending(pending) {
+  for (const id of ['map-a', 'map-b', 'hero-highlight']) byId(id).style.visibility = pending ? 'hidden' : '';
+}
+
+async function refreshDetails() {
+  const version = ++detailVersion;
+  const pair = currentPair();
+  const season = state.season;
+  const needsMapReference = state.mapMode === 'baseline';
+  const needsWeekly = weeklyVisible;
+  byId('report-link').href = 'report.html?' + new URLSearchParams({
+    case: pair.selected.id, base: pair.base.id, season, hour: state.mapHour,
+  });
+  loadedDetail = undefined;
+  mapPending(true);
+  byId('map-date').textContent = '작업면 조도를 불러오는 중입니다.';
+  byId('detail-retry').hidden = true;
+  byId('week-retry').hidden = true;
+  byId('illuminance-chart').style.visibility = 'hidden';
+  byId('weekly-chart').style.visibility = 'hidden';
+  byId('week-date').textContent = needsWeekly ? '대표 주간을 불러오는 중입니다.' : '스크롤하면 대표 주간이 표시됩니다.';
+  byId('weather-metrics').replaceChildren();
+  byId('weather-summary').textContent = '기상 비교 자료를 불러오는 중입니다.';
+  drawShap();
+  try {
+    const selectedRequest = dashboardData.profile(results, pair.selected.id);
+    const baseRequest = needsMapReference || needsWeekly
+      ? dashboardData.profile(results, pair.base.id).catch(error => ({error}))
+      : null;
+    const detail = await selectedRequest;
+    if (version !== detailVersion) return;
+    loadedDetail = detail;
+    const profile = detail.seasons[season];
+    drawLighting(pair.selected, profile);
+    byId('illuminance-chart').style.visibility = '';
+    drawWeather(pair.selected, detail);
+    drawShap(detail);
+    if (!needsMapReference) {
+      drawMaps(pair, profile.maps);
+      mapPending(false);
+    }
+    if (baseRequest) {
+      const base = await baseRequest;
+      if (version !== detailVersion) return;
+      if (base.error) throw base.error;
+      if (needsMapReference) {
+        drawMaps(pair, profile.maps, base.seasons[season].maps);
+        mapPending(false);
+      }
+      if (needsWeekly) {
+        drawWeekly(profile, base.seasons[season]);
+        byId('weekly-chart').style.visibility = '';
+      }
+    }
+  } catch (error) {
+    if (version !== detailVersion) return;
+    if (needsMapReference || !loadedDetail) byId('map-date').textContent = error.message;
+    if (needsWeekly) {
+      byId('week-date').textContent = error.message;
+      byId('week-retry').hidden = false;
+    }
+    if (!loadedDetail) byId('weather-summary').textContent = error.message;
+    byId('detail-retry').hidden = false;
+  }
 }
 
 function displayMetadata() {
@@ -631,10 +621,8 @@ async function initialize() {
     Chart.defaults.font.family = 'Geist, Noto Sans KR, Malgun Gothic, sans-serif';
     Chart.defaults.font.size = 11;
     Chart.defaults.color = '#54627a';
-    const response = await fetch('./data/results.json');
-    if (!response.ok) throw new Error(`결과 데이터 요청 실패 (HTTP ${response.status})`);
-    results = await response.json();
-    if (results.schema_version !== 3) throw new Error('지원하지 않는 결과 데이터 형식입니다.');
+    results = await dashboardData.load('data/results.json');
+    if (results.schema_version !== 4) throw new Error('지원하지 않는 결과 데이터 형식입니다.');
     caseIndex = new Map(results.cases.map((item) => [caseKey(item), item]));
     const defaultCase = results.cases.find((item) => item.id === results.default_case_id);
     Object.assign(state, defaultCase);
@@ -643,6 +631,12 @@ async function initialize() {
     for (const id of ['scenario-results', 'workplane-map', 'hero-highlight']) byId(id).hidden = false;
     update();
     drawInteraction();
+    byId('detail-retry').addEventListener('click', refreshDetails);
+    byId('week-retry').addEventListener('click', refreshDetails);
+    dashboardData.whenNear(['profiles'], () => {
+      weeklyVisible = true;
+      refreshDetails();
+    });
     byId('status').hidden = true;
     updateNavigation();
     if (location.hash) {

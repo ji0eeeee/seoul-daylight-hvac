@@ -1,0 +1,32 @@
+.report-sheet { width: min(820px, calc(100% - 28px)); margin: 18px auto; padding: 24px 26px; border: 1px solid #dfe5ee; background: #fff; }
+.report-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.report-actions a, .report-link { color: #244aab; text-decoration: underline; text-underline-offset: 3px; }
+.report-actions button { padding: 5px 10px; border: 1px solid #244aab; border-radius: 3px; color: #244aab; background: #fff; cursor: pointer; }
+.report-header { margin-top: 13px; padding: 10px 0; border-block: 2px solid #244aab; }
+.report-header h1 { margin: 0; font-size: clamp(23px, 5vw, 31px); letter-spacing: -.035em; }
+.report-header p, .report-sheet section p { margin: 3px 0; font-size: 12px; color: #45536a; word-break: keep-all; }
+.report-sheet section { margin-top: 12px; }
+.report-sheet h2 { margin: 0 0 3px; font-size: 16px; letter-spacing: -.025em; }
+.report-sheet table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.report-sheet th, .report-sheet td { padding: 4px 7px; text-align: left; border-bottom: 1px solid #dfe5ee; }
+.report-sheet thead { background: #edf2fa; }
+.report-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0; }
+.report-kpis div { border: 1px solid #dfe5ee; padding: 6px 7px; }
+.report-kpis dt, .report-maps figcaption { font-size: 12px; }
+.report-kpis dd { font-weight: 700; color: #244aab; margin: 0; }
+.report-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.report-maps figure { min-width: 0; margin: 0; }
+.report-maps canvas { display: block; width: 100%; height: auto; }
+@media (max-width: 520px) {
+  .report-sheet { padding: 12px; }
+  .report-maps { grid-template-columns: 1fr; }
+}
+@page { size: A4; margin: 11mm; }
+@media print {
+  html, body { background: #fff; print-color-adjust: exact; }
+  .report-sheet { width: 100%; padding: 0; margin: 0; border: 0; }
+  .report-actions { display: none; }
+  .report-header { margin-top: 0; }
+  .report-maps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-sheet section { break-inside: avoid; }
+}

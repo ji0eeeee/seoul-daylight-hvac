@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import matplotlib
@@ -23,6 +22,7 @@ from simulator import (
     UDI_MAX_LUX, UDI_MIN_LUX, lighting_zone_centers, run_study,
 )
 from weather_loader import DEFAULT_YEAR, ROOT, load_weather
+from web_export import export_results
 
 TARGETS = {'annual': ('annual_kwh', 'kWh/yr'), 'peak': ('peak_kw', 'kW'),
            'cooling_peak': ('cooling_peak_kw', 'kW')}
@@ -227,10 +227,7 @@ def main() -> None:
             cases, shap_results['cooling_peak']['wwr_dimming_interaction']
         ),
     }
-    (web_data / 'results.json').write_text(
-        json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n',
-        encoding='utf-8',
-    )
+    export_results(web_data, payload)
     print(f'{len(weather):,} hours | {len(cases)} cases | {metadata["provider"]}')
     for key, result in shap_results.items():
         print(f'{key}: R² {result["r2"]:.4f} | RMSE {result["rmse"]:.4f} {result["unit"]}')
