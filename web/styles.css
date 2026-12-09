@@ -124,7 +124,9 @@ select { background: var(--surface); border: 1px solid #c6d3e6; border-radius: 7
 .peak-times div { display: flex; justify-content: space-between; gap: 4px; }
 .peak-times dd { color: var(--ink); font-variant-numeric: tabular-nums; }
 .anchored { scroll-margin-top: var(--header-offset); }
-.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 9px; }
+.panel-head > .segments { flex: 0 0 auto; flex-wrap: wrap; max-width: 100%; }
+.panel-head > .segments button { min-width: max-content; }
 .weekly-chart, .illuminance-chart { height: 280px; }
 .lighting-table { margin-top: 10px; }
 .lighting-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }

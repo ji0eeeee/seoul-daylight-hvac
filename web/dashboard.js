@@ -596,10 +596,15 @@ function displayMetadata() {
     row.append(name, `R² ${number(metrics.r2, 3)} · RMSE ${number(metrics.rmse, 2)} ${unit}`);
     byId('model-metrics').append(row);
   }
+  const peakR2 = results.shap.peak.r2;
+  const peakFit = peakR2 > 0
+    ? `홀드아웃 동시 피크의 변동 중 약 ${number(100 * peakR2, 1)}%를 설명합니다`
+    : '홀드아웃 평균을 사용하는 기준 예측보다 설명력이 낮거나 같습니다';
+  byId('peak-r2-note').textContent = `피크 대리모델(R² ${number(peakR2, 3)})은 ${peakFit}. 설계 판단에는 원 시뮬레이션의 피크값을 사용하세요.`;
   const note = document.createElement('p');
   note.className = 'chart-footnote';
   note.textContent = '유리·창면적 조합을 묶어 4겹 교차검증했습니다. SHAP은 대리모델의 예측을 설명하며, 화면의 전력 지표와 그래프는 물리 시뮬레이션 결과입니다.';
-  byId('model-metrics').after(note);
+  byId('peak-r2-note').after(note);
 }
 
 const navGroups = {
