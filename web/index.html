@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="서울 시간별 기상 데이터로 비교한 주광 디밍과 냉난방 전력">
-  <meta name="theme-color" content="#0e1930">
+  <meta name="theme-color" content="#f3f0e8">
   <title>Seoul Daylight Lab · 주광 디밍–HVAC 분석</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -12,36 +12,47 @@
   <script defer src="dashboard.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#scenario-results">분석으로 건너뛰기</a>
   <header class="topbar">
     <div class="shell nav">
       <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>Seoul Daylight Lab</a>
       <nav aria-label="섹션">
-        <a href="#overview" class="nav-overview">시나리오</a>
-        <a href="#profiles">시간별 부하</a>
-        <a href="#lighting-analysis">조명 분석</a>
-        <a href="#importance">변수 영향</a>
+        <a href="#scenario-results">시나리오</a>
+        <a href="#workplane-map">조명 분석</a>
+        <a href="#weather-comparison">기상 비교</a>
+        <a href="#tradeoffs">설계 비교</a>
       </nav>
     </div>
   </header>
 
   <section class="hero" id="overview">
     <div class="shell hero-inner">
-      <div>
-        <p class="eyebrow"><span class="status-dot"></span> SEOUL <span class="eyebrow-divider"></span> SINGLE-ZONE OFFICE</p>
-        <h1>주광 디밍과 HVAC<br>전력 사용량을 함께 비교합니다</h1>
-        <p class="hero-copy">서울의 시간별 기상 데이터를 바탕으로 창과 조명 제어가<br class="hero-break">
-          남향 오피스의 연간 전력과 피크 부하에 미치는 영향을 살펴보세요.</p>
+      <div class="hero-content">
+        <h1>남향 오피스의<br><span>빛과 에너지</span></h1>
+        <p class="hero-copy">창과 조명 제어를 바꾸며 작업면 조도와 냉난방 전력의 변화를 비교해 보세요.</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#scenario-results">시나리오 비교 <span aria-hidden="true">↓</span></a>
+          <a class="secondary-link" href="#workplane-map">조도 히트맵 <span aria-hidden="true">↘</span></a>
+        </div>
+        <dl class="hero-data" aria-label="시뮬레이션 데이터">
+          <div><dt>기상 관측 연도</dt><dd id="hero-year">—</dd></div>
+          <div><dt>시간별 기상 입력</dt><dd id="hero-hours">—</dd></div>
+          <div><dt>설계 조합</dt><dd id="hero-cases">—</dd></div>
+        </dl>
       </div>
-      <dl class="hero-data" aria-label="시뮬레이션 데이터">
-        <div><dt>기상 데이터</dt><dd id="hero-year">—</dd></div>
-        <div><dt>기상 시간 수</dt><dd id="hero-hours">—</dd></div>
-        <div><dt>설계 조합</dt><dd id="hero-cases">—</dd></div>
-      </dl>
+      <figure class="hero-visual">
+        <img src="assets/south-facing-office.webp" width="1600" height="800"
+          alt="남향 창에서 들어온 햇빛이 책상과 바닥에 닿는 오피스">
+        <figcaption>남향 오피스의 주광 환경 예시 · 생성 이미지</figcaption>
+      </figure>
     </div>
   </section>
 
-  <main class="shell dashboard">
-    <p id="status" class="load-status" role="status">시뮬레이션 결과를 불러오는 중입니다.</p>
+  <main class="shell dashboard anchored" id="scenario-results">
+    <div class="load-status" id="status" role="status">
+      <p id="status-message">시뮬레이션 결과를 불러오는 중입니다.</p>
+      <button id="retry-load" type="button" class="text-button" hidden>다시 시도</button>
+    </div>
     <div class="study" id="study" hidden>
       <aside class="panel controls" aria-labelledby="controls-title">
         <div class="control-heading">
@@ -193,7 +204,7 @@
 
     <footer class="footer">
       <div><span class="footer-brand">Seoul Daylight Lab</span><p id="source-text">서울 시간별 기상 · 단일 존 RC 모델</p></div>
-      <div class="footer-links"><a id="source-link" hidden>기상 데이터 출처 ↗</a><a href="data/results.json">결과 JSON ↗</a></div>
+      <div class="footer-links"><a id="source-link" hidden>기상 데이터 출처 ↗</a><a href="data/results.json">결과 JSON ↗</a><a href="https://github.com/ji0eeeee/seoul-daylight-hvac">GitHub ↗</a></div>
     </footer>
   </main>
 </body>
