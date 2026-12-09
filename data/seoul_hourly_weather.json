@@ -1,0 +1,111 @@
+{
+  "provider": "기상청 ASOS + Open-Meteo / ECMWF ERA5",
+  "dataset_kind": "ASOS 관측 · 결측만 ERA5 보완",
+  "source_url": "https://data.kma.go.kr/data/grnd/selectAsosRltmList.do?pgmNo=36",
+  "source_file": "OBS_ASOS_TIM_20261209121717.csv",
+  "supplemental_asos_xml": [
+    "asos_108_20250101.xml"
+  ],
+  "station_id": 108,
+  "asos_csv_hours_in_year": 8736,
+  "asos_hours": 8737,
+  "night_blank_ghi_zeroed": 3971,
+  "quality": {
+    "raw_missing_hours": {
+      "temp_c": 23,
+      "ghi_w_m2": 3989
+    },
+    "raw_missing_pct": {
+      "temp_c": 0.2625570776255708,
+      "ghi_w_m2": 45.5365296803653
+    },
+    "physically_invalid_hours": {
+      "temp_c": 0,
+      "ghi_w_m2": 0
+    },
+    "screened_temperature_qc_observations": 0,
+    "interpolated_timestamps": {
+      "temp_c": [],
+      "ghi_w_m2": []
+    },
+    "remaining_missing_hours": {
+      "temp_c": 23,
+      "ghi_w_m2": 18
+    }
+  },
+  "solar_components": "Erbs decomposition from GHI",
+  "gap_fill_source_url": "https://archive-api.open-meteo.com/v1/archive?latitude=37.5665&longitude=126.978&start_date=2025-01-01&end_date=2025-12-31&hourly=temperature_2m%2Cshortwave_radiation%2Cdirect_normal_irradiance%2Cdiffuse_radiation&timezone=Asia%2FSeoul&models=era5",
+  "era5_filled_temperature_hours": 23,
+  "era5_filled_ghi_hours": 18,
+  "era5_filled_hours": 32,
+  "era5_filled_timestamps": {
+    "temp_c": [
+      "2025-12-31T01:00:00+09:00",
+      "2025-12-31T02:00:00+09:00",
+      "2025-12-31T03:00:00+09:00",
+      "2025-12-31T04:00:00+09:00",
+      "2025-12-31T05:00:00+09:00",
+      "2025-12-31T06:00:00+09:00",
+      "2025-12-31T07:00:00+09:00",
+      "2025-12-31T08:00:00+09:00",
+      "2025-12-31T09:00:00+09:00",
+      "2025-12-31T10:00:00+09:00",
+      "2025-12-31T11:00:00+09:00",
+      "2025-12-31T12:00:00+09:00",
+      "2025-12-31T13:00:00+09:00",
+      "2025-12-31T14:00:00+09:00",
+      "2025-12-31T15:00:00+09:00",
+      "2025-12-31T16:00:00+09:00",
+      "2025-12-31T17:00:00+09:00",
+      "2025-12-31T18:00:00+09:00",
+      "2025-12-31T19:00:00+09:00",
+      "2025-12-31T20:00:00+09:00",
+      "2025-12-31T21:00:00+09:00",
+      "2025-12-31T22:00:00+09:00",
+      "2025-12-31T23:00:00+09:00"
+    ],
+    "ghi_w_m2": [
+      "2025-09-13T10:00:00+09:00",
+      "2025-09-13T11:00:00+09:00",
+      "2025-09-13T12:00:00+09:00",
+      "2025-09-13T13:00:00+09:00",
+      "2025-09-13T14:00:00+09:00",
+      "2025-09-13T15:00:00+09:00",
+      "2025-09-13T16:00:00+09:00",
+      "2025-09-13T17:00:00+09:00",
+      "2025-09-13T18:00:00+09:00",
+      "2025-12-31T09:00:00+09:00",
+      "2025-12-31T10:00:00+09:00",
+      "2025-12-31T11:00:00+09:00",
+      "2025-12-31T12:00:00+09:00",
+      "2025-12-31T13:00:00+09:00",
+      "2025-12-31T14:00:00+09:00",
+      "2025-12-31T15:00:00+09:00",
+      "2025-12-31T16:00:00+09:00",
+      "2025-12-31T17:00:00+09:00"
+    ]
+  },
+  "input_files": [
+    {
+      "role": "station_csv",
+      "name": "OBS_ASOS_TIM_20261209121717.csv",
+      "sha256": "3d256f6cc56902e498019d769a36b5459399a1d8b354a866a981cfb220eafbda"
+    },
+    {
+      "role": "station_xml",
+      "name": "asos_108_20250101.xml",
+      "sha256": "8c64257029a5710a06209352f6f7dc0b884b9b84a8483f7a150d1dc2a7fc8bc8"
+    },
+    {
+      "role": "gap_fill_era5",
+      "name": "era5_2025.csv",
+      "sha256": "51861b8b7889e50b0125b4d3d12c8b270900890724b2a1ff6980a5b27e36307b"
+    }
+  ],
+  "year": 2025,
+  "timezone": "Asia/Seoul",
+  "requested_latitude": 37.5665,
+  "requested_longitude": 126.978,
+  "hours": 8760,
+  "leap_day_removed": false
+}

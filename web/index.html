@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="서울 시간별 기상 데이터로 비교한 주광 디밍과 냉난방 전력">
+  <meta name="theme-color" content="#0e1930">
+  <title>Seoul Daylight Lab · 주광 디밍–HVAC 분석</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>Seoul Daylight Lab</a>
+      <nav aria-label="섹션">
+        <a href="#overview" class="nav-overview">시나리오</a>
+        <a href="#profiles">시간별 부하</a>
+        <a href="#lighting-analysis">조명 분석</a>
+        <a href="#importance">변수 영향</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="overview">
+    <div class="shell hero-inner">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> SEOUL <span class="eyebrow-divider"></span> SINGLE-ZONE OFFICE</p>
+        <h1>주광 디밍과 HVAC<br>전력 사용량을 함께 비교합니다</h1>
+        <p class="hero-copy">서울의 시간별 기상 데이터를 바탕으로 창과 조명 제어가<br class="hero-break">
+          남향 오피스의 연간 전력과 피크 부하에 미치는 영향을 살펴보세요.</p>
+      </div>
+      <dl class="hero-data" aria-label="시뮬레이션 데이터">
+        <div><dt>기상 데이터</dt><dd id="hero-year">—</dd></div>
+        <div><dt>기상 시간 수</dt><dd id="hero-hours">—</dd></div>
+        <div><dt>설계 조합</dt><dd id="hero-cases">—</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <main class="shell dashboard">
+    <p id="status" class="load-status" role="status">시뮬레이션 결과를 불러오는 중입니다.</p>
+    <div class="study" id="study" hidden>
+      <aside class="panel controls" aria-labelledby="controls-title">
+        <div class="control-heading">
+          <h2 id="controls-title">시나리오 설정</h2>
+          <button type="button" class="text-button" id="reset">초기화</button>
+        </div>
+        <p class="control-intro">외피 사양과 제어 방식을 선택하세요.</p>
+        <fieldset>
+          <legend>창면적비 <span>WWR</span></legend>
+          <div class="segments wwr" id="wwr-options"></div>
+        </fieldset>
+        <fieldset>
+          <legend>유리 사양</legend>
+          <label class="select-row"><span>가시광선 투과율 <small>VLT</small></span><select id="vlt"></select></label>
+          <label class="select-row"><span>일사열 취득계수 <small>SHGC</small></span><select id="shgc"></select></label>
+          <label class="select-row"><span>열관류율 <small>W/m²·K</small></span><select id="u_value"></select></label>
+        </fieldset>
+        <fieldset class="control-strategy">
+          <legend>조명·블라인드 제어</legend>
+          <label class="switch-row" for="dimming"><span>주광 디밍 <small>목표 조도 500 lx</small></span>
+            <input id="dimming" type="checkbox" role="switch">
+          </label>
+          <p class="field-label">블라인드 작동 기준 <small>W/m²</small></p>
+          <div class="segments blind" id="blind-options"></div>
+          <p class="control-note">남향 창면의 일사량이 기준에 도달하면 닫힙니다.</p>
+        </fieldset>
+        <div class="reference">
+          <label for="comparison">비교 기준</label>
+          <select id="comparison">
+            <option value="fixed">고정 기준 시나리오</option>
+            <option value="matched">동일 조건 · 디밍 끔</option>
+          </select>
+          <small id="reference-caption"></small>
+        </div>
+      </aside>
+
+      <div class="story">
+        <section aria-labelledby="result-title">
+          <div class="section-head">
+            <div><h2 id="result-title">시나리오 결과</h2><p id="scenario-description"></p></div>
+          </div>
+          <div class="kpis" aria-live="polite">
+            <article class="panel kpi"><h3>연간 전력 사용량</h3><div class="kpi-value"><strong id="annual-value">—</strong> <span>kWh/년</span></div><p class="change" id="annual-delta"></p></article>
+            <article class="panel kpi"><h3>동시 피크 전력</h3><div class="kpi-value"><strong id="peak-value">—</strong> <span>kW</span></div><p class="change" id="peak-delta"></p></article>
+            <article class="panel kpi"><h3>연간 조명 전력</h3><div class="kpi-value"><strong id="lighting-value">—</strong> <span>kWh/년</span></div><p class="change" id="lighting-delta"></p></article>
+          </div>
+        </section>
+
+        <section class="chart-row" aria-label="전력 비교">
+          <article class="panel chart-panel">
+            <h3>연간 용도별 전력</h3>
+            <p>조명·냉방·난방의 연간 전력 사용량</p>
+            <div class="chart-frame annual-chart"><canvas id="annual-chart" role="img" aria-label="기준과 선택 케이스의 용도별 전력 비교"></canvas></div>
+          </article>
+          <article class="panel chart-panel">
+            <h3>피크 전력 비교</h3>
+            <p>세 용도의 같은 시각 전력 합계 중 연중 최댓값</p>
+            <div class="chart-frame peak-chart"><canvas id="peak-chart" role="img" aria-label="기준과 선택 케이스의 피크 전력 비교"></canvas></div>
+            <dl class="peak-times"><div><dt>기준 피크</dt><dd id="baseline-peak-time"></dd></div><div><dt>선택 피크</dt><dd id="selected-peak-time"></dd></div></dl>
+          </article>
+        </section>
+
+        <section class="panel chart-panel anchored" id="profiles" aria-labelledby="profiles-title">
+          <div class="panel-head">
+            <div><h3 id="profiles-title">계절별 대표 주간 프로파일</h3><p id="week-date"></p></div>
+            <div class="segments season" id="season-options" aria-label="계절"></div>
+          </div>
+          <div class="chart-frame weekly-chart"><canvas id="weekly-chart" role="img" aria-label="계절별 168시간 전력 사용 프로파일"></canvas></div>
+          <p class="chart-footnote">시간은 한국 표준시(KST)입니다. 그래프에서 외기온과 주광 조도를 함께 확인할 수 있습니다.</p>
+        </section>
+
+        <section class="panel chart-panel anchored" id="lighting-analysis" aria-labelledby="lighting-title">
+          <div class="panel-head">
+            <div><h3 id="lighting-title">구역별 작업면 조도</h3><p id="lighting-week"></p></div>
+            <div class="segments" id="illuminance-options" aria-label="조도 보기"></div>
+          </div>
+          <div class="chart-frame illuminance-chart"><canvas id="illuminance-chart" role="img" aria-label="재실 시간대 창가, 중앙, 안쪽 작업면 조도"></canvas></div>
+          <div class="lighting-table">
+            <table>
+              <caption>연간 재실 시간 기준 주광 지표</caption>
+              <thead><tr><th scope="col">작업면 위치</th><th scope="col">DA <span id="da-threshold"></span></th><th scope="col">UDI <span id="udi-range"></span></th><th scope="col">과조도 <span>&gt; 2,000 lx</span></th></tr></thead>
+              <tbody id="lighting-metrics"></tbody>
+            </table>
+          </div>
+          <p id="direct-entry"></p>
+          <p class="chart-footnote">DA는 주광만으로 목표 조도에 도달한 시간 비율입니다. UDI는 주광이 표시 범위에 들어온 시간 비율입니다. 두 지표 모두 구역 대표점에 대해 계산합니다.</p>
+        </section>
+
+        <section class="panel chart-panel anchored" id="workplane-map" aria-labelledby="map-title">
+          <div class="panel-head">
+            <div><h3 id="map-title">작업면 조도 히트맵</h3><p id="fixture-spec"></p></div>
+            <div class="segments" id="map-mode" aria-label="히트맵 비교 방식"></div>
+          </div>
+          <div class="map-controls">
+            <p id="map-date"></p>
+            <div class="segments" id="map-hour" aria-label="시각"></div>
+          </div>
+          <div class="map-pair">
+            <article><h4 id="map-title-a"></h4><canvas id="map-a" width="460" height="305" role="img" aria-label="기준 작업면 조도 및 등기구 배치"></canvas><p id="map-stats-a" class="map-stats"></p></article>
+            <article><h4 id="map-title-b"></h4><canvas id="map-b" width="460" height="305" role="img" aria-label="비교 작업면 조도 및 등기구 배치"></canvas><p id="map-stats-b" class="map-stats"></p></article>
+          </div>
+          <div class="map-legend" aria-label="공통 조도 범례"><span>0</span><span>300</span><span>500</span><span>1,000</span><span>2,000+ lx</span></div>
+          <p class="chart-footnote">원은 천장 등기구입니다. 균제도 U₀는 작업면 격자의 최소 조도를 평균 조도로 나눈 값입니다. <a id="fixture-link">제조사 배광·사양 ↗</a></p>
+        </section>
+
+        <section class="panel chart-panel anchored" id="weather-comparison" aria-labelledby="weather-title">
+          <h3 id="weather-title">ASOS와 ERA5의 에너지 예측 편차</h3>
+          <p id="weather-summary"></p>
+          <div class="lighting-table"><table>
+            <caption>선택 조합 · 용도별 ASOS 기반 계산과 ERA5 계산</caption>
+            <thead><tr><th scope="col">지표</th><th scope="col">ASOS 기반</th><th scope="col">ERA5</th><th scope="col">편차</th></tr></thead>
+            <tbody id="weather-metrics"></tbody>
+          </table></div>
+          <details id="weather-quality"><summary>기상 입력 출처와 결측·품질 검사</summary><p id="weather-inputs"></p><p id="weather-quality-text"></p></details>
+          <div class="lighting-table"><table>
+            <caption>용도별 EUI · 국내 업무시설 실측 범위와 비교</caption>
+            <thead><tr><th scope="col">용도</th><th scope="col">선택 조합</th><th scope="col">국내 10–90백분위</th></tr></thead>
+            <tbody id="eui-metrics"></tbody>
+          </table></div>
+          <p class="chart-footnote">단위 kWh/m²·년. 모델은 남향 외주부 60 m² 단일 존의 조명·냉난방 전기만 포함합니다. 국내 48개 업무시설 실측은 건물 단위의 용도별 집계로, 비교 경계와 면적 분모가 다릅니다. 모델 합계에서 코어·내주부·OA 기기·급탕·팬·펌프·승강기 전력은 제외합니다. <a id="benchmark-link">실측 연구 ↗</a></p>
+        </section>
+
+        <section class="panel chart-panel anchored" id="tradeoffs" aria-labelledby="tradeoffs-title">
+          <h3 id="tradeoffs-title">연간 전력과 동시 피크의 파레토 해</h3>
+          <p id="pareto-summary"></p>
+          <div class="chart-frame weekly-chart"><canvas id="pareto-chart" role="img" aria-label="192개 조합의 연간 전력과 연중 동시 피크 산점도"></canvas></div>
+          <p class="chart-footnote">파레토 해는 연간 전력과 피크를 동시에 개선할 수 있는 다른 조합이 없는 점입니다. 점을 누르면 해당 조합이 선택됩니다.</p>
+        </section>
+
+        <section class="panel chart-panel anchored" id="importance" aria-labelledby="importance-title">
+          <div class="panel-head">
+            <div><h3 id="importance-title">연간 에너지와 피크의 변수 영향</h3><p>SHAP 기여도 절댓값을 목표별 비중으로 환산했습니다.</p></div>
+            <div class="segments shap-modes" id="shap-options" aria-label="SHAP 집계 방식"></div>
+          </div>
+          <div class="chart-frame shap-chart"><canvas id="shap-chart" role="img" aria-label="연간 전력과 피크 전력의 SHAP 변수 영향 비교"></canvas></div>
+          <p class="chart-footnote shap-note" id="shap-note"></p>
+          <div class="model-metrics" id="model-metrics" aria-label="그룹 교차검증 지표"></div>
+        </section>
+        <section class="panel chart-panel" id="dimming-interaction" aria-labelledby="interaction-title">
+          <div class="panel-head">
+            <div><h3 id="interaction-title">창면적비와 디밍의 냉방 피크 상호작용</h3><p id="interaction-summary"></p></div>
+            <div class="segments" id="interaction-mode" aria-label="상호작용 보기"></div>
+          </div>
+          <div class="chart-frame illuminance-chart"><canvas id="interaction-chart" role="img" aria-label="창면적비와 디밍 적용에 따른 냉방 피크 비교"></canvas></div>
+          <p class="chart-footnote">냉방 피크는 냉방기 전력의 연중 최댓값입니다. WWR별 평균은 같은 유리·블라인드 조합을 짝지어 계산했습니다. SHAP 보기에서는 홀드아웃 대리모델의 WWR×디밍 쌍 기여도를 표시합니다.</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div><span class="footer-brand">Seoul Daylight Lab</span><p id="source-text">서울 시간별 기상 · 단일 존 RC 모델</p></div>
+      <div class="footer-links"><a id="source-link" hidden>기상 데이터 출처 ↗</a><a href="data/results.json">결과 JSON ↗</a></div>
+    </footer>
+  </main>
+</body>
+</html>

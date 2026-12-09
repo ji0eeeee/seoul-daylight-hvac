@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Local environment and API credentials
+.env
+.env.*
+!.env.example
+.secrets/
+secrets.local.*
+secrets.toml
+credentials.json
+api-key.*
+api_key.*
+kma_asos_service_key.*
+*.key
+*.pem
