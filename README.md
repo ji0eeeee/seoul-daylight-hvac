@@ -1,12 +1,22 @@
-# Seoul Daylight Lab
+<h1 align="center">Seoul Daylight Lab</h1>
 
-[**공개 대시보드 열기**](https://seoul-daylight-hvac.pages.dev/)
+<p align="center"><strong>서울 남향 오피스의 주광·조명·냉난방 에너지 분석</strong></p>
 
-2025년 서울 기상자료를 바탕으로 계산한 192개 조합을 설치나 로그인 없이 브라우저에서 비교할 수 있습니다.
+<p align="center">2025년 서울 ASOS 관측자료 기반 · 192개 설계 조합 · 제조사 IES 배광</p>
 
-- [작업면 조도 히트맵](https://seoul-daylight-hvac.pages.dev/#workplane-map)에서 실제 등기구 배광을 적용한 두 배치의 조도와 균제도(U₀)를 비교합니다.
-- [ASOS·ERA5 비교](https://seoul-daylight-hvac.pages.dev/#weather-comparison)에서 기상자료에 따른 연간 전력·피크 편차와 결측 보완 내역을 확인합니다.
-- [파레토 산점도](https://seoul-daylight-hvac.pages.dev/#tradeoffs)에서 연간 전력과 동시 피크를 비교하고, 점을 눌러 해당 설계 조합을 선택할 수 있습니다.
+<h3 align="center"><a href="https://seoul-daylight-hvac.pages.dev/">공개 대시보드 열기 ↗</a></h3>
+
+<p align="center">
+  <a href="https://seoul-daylight-hvac.pages.dev/#workplane-map"><img src="docs/dashboard-preview.png" width="920" alt="대시보드의 작업면 조도 히트맵. 기본 배치의 균제도 0.68, 외곽 분산 배치의 균제도 0.86을 비교합니다."></a>
+</p>
+
+<p align="center">
+  <a href="https://seoul-daylight-hvac.pages.dev/#workplane-map">작업면 조도·균제도</a> ·
+  <a href="https://seoul-daylight-hvac.pages.dev/#weather-comparison">ASOS·ERA5 비교</a> ·
+  <a href="https://seoul-daylight-hvac.pages.dev/#tradeoffs">파레토 산점도</a>
+</p>
+
+## 프로젝트 개요
 
 서울 남향 오피스에서 주광 디밍으로 조명 전력을 줄일 때 냉방, 난방, 연중 피크 전력이 얼마나 달라지는지 비교했습니다. 시간별 열평형과 구역별 주광·전기조명 계산부터 192개 설계 조합의 비교, XGBoost·SHAP 분석, Cloudflare Pages용 대시보드까지 Python으로 재현할 수 있습니다.
 
