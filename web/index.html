@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="서울 시간별 기상 데이터로 비교한 주광 디밍과 냉난방 전력">
-  <meta name="theme-color" content="#f3f0e8">
+  <meta name="theme-color" content="#f9fafc">
   <title>Seoul Daylight Lab · 주광 디밍–HVAC 분석</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -12,48 +12,76 @@
   <script defer src="dashboard.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#scenario-results">분석으로 건너뛰기</a>
+  <a class="skip-link" href="#workplane-map">분석으로 건너뛰기</a>
   <header class="topbar">
     <div class="shell nav">
       <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>Seoul Daylight Lab</a>
       <nav aria-label="섹션">
         <a href="#scenario-results">시나리오</a>
-        <a href="#workplane-map">조명 분석</a>
+        <a href="#workplane-map">조도·균제도</a>
         <a href="#weather-comparison">기상 비교</a>
         <a href="#tradeoffs">설계 비교</a>
       </nav>
     </div>
   </header>
 
-  <section class="hero" id="overview">
-    <div class="shell hero-inner">
+  <main class="shell dashboard anchored" id="overview">
+    <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
-        <h1>남향 오피스의<br><span>빛과 에너지</span></h1>
-        <p class="hero-copy">창과 조명 제어를 바꾸며 작업면 조도와 냉난방 전력의 변화를 비교해 보세요.</p>
-        <div class="hero-actions">
-          <a class="primary-link" href="#scenario-results">시나리오 비교 <span aria-hidden="true">↓</span></a>
-          <a class="secondary-link" href="#workplane-map">조도 히트맵 <span aria-hidden="true">↘</span></a>
-        </div>
-        <dl class="hero-data" aria-label="시뮬레이션 데이터">
-          <div><dt>기상 관측 연도</dt><dd id="hero-year">—</dd></div>
-          <div><dt>시간별 기상 입력</dt><dd id="hero-hours">—</dd></div>
-          <div><dt>설계 조합</dt><dd id="hero-cases">—</dd></div>
-        </dl>
+        <h1 id="page-title">남향 오피스의<br>작업면 <span>조도</span></h1>
+        <p class="hero-copy">실제 등기구 IES 배광으로 두 배치의 빛 분포를 비교합니다.</p>
       </div>
-      <figure class="hero-visual">
-        <img src="assets/south-facing-office.webp" width="1600" height="800"
-          alt="남향 창에서 들어온 햇빛이 책상과 바닥에 닿는 오피스">
-        <figcaption>남향 오피스의 주광 환경 예시 · 생성 이미지</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <main class="shell dashboard anchored" id="scenario-results">
+      <aside class="hero-highlight" id="hero-highlight" aria-label="선택한 조건의 작업면 균제도" hidden>
+        <p id="hero-comparison"></p>
+        <div class="hero-values">
+          <strong id="hero-uniformity-a"></strong><span aria-hidden="true">→</span><strong id="hero-uniformity-b"></strong>
+        </div>
+        <p>작업면 균제도 U₀</p>
+        <a href="#workplane-map">조도 분포 보기 <span aria-hidden="true">↘</span></a>
+      </aside>
+    </section>
     <div class="load-status" id="status" role="status">
       <p id="status-message">시뮬레이션 결과를 불러오는 중입니다.</p>
       <button id="retry-load" type="button" class="text-button" hidden>다시 시도</button>
     </div>
-    <div class="study" id="study" hidden>
+    <section class="workplane anchored" id="workplane-map" aria-labelledby="map-title" hidden>
+      <div class="map-heading">
+        <h2 id="map-title">조도 분포</h2>
+        <p id="map-date"></p>
+      </div>
+      <div class="map-controls">
+        <div class="segments" id="map-mode" aria-label="히트맵 비교 방식"></div>
+        <div class="map-time">
+          <div class="segments" id="map-season" aria-label="히트맵 계절"></div>
+          <div class="segments" id="map-hour" aria-label="히트맵 시각"></div>
+        </div>
+      </div>
+      <div class="map-pair">
+        <article>
+          <div class="map-card-head"><h3 id="map-title-a"></h3><span>5열 × 3행</span></div>
+          <canvas id="map-a" width="920" height="610" role="img" aria-label="기준 작업면 조도 및 등기구 배치"></canvas>
+          <p id="map-stats-a" class="map-stats"></p>
+        </article>
+        <article>
+          <div class="map-card-head"><h3 id="map-title-b"></h3><span>5열 × 3행</span></div>
+          <canvas id="map-b" width="920" height="610" role="img" aria-label="비교 작업면 조도 및 등기구 배치"></canvas>
+          <p id="map-stats-b" class="map-stats"></p>
+        </article>
+      </div>
+      <div class="map-note">
+        <p>원은 천장 등기구입니다. U₀ = 최소 조도 ÷ 평균 조도. <a id="fixture-link">제조사 배광·사양 ↗</a></p>
+        <div class="map-legend" aria-label="공통 조도 범례, 0에서 700룩스 이상"><span>0 lx</span><span class="map-scale" aria-hidden="true"></span><span>700+ lx</span></div>
+      </div>
+      <div class="map-context">
+        <p id="fixture-spec"></p>
+        <ul class="data-context" aria-label="시뮬레이션 데이터">
+          <li>서울 기상 <span id="hero-year">—</span></li>
+          <li id="hero-hours">—</li>
+          <li id="hero-cases">—</li>
+        </ul>
+      </div>
+    </section>
+    <div class="study anchored" id="scenario-results" hidden>
       <aside class="panel controls" aria-labelledby="controls-title">
         <div class="control-heading">
           <h2 id="controls-title">시나리오 설정</h2>
@@ -139,23 +167,6 @@
           </div>
           <p id="direct-entry"></p>
           <p class="chart-footnote">DA는 주광만으로 목표 조도에 도달한 시간 비율입니다. UDI는 주광이 표시 범위에 들어온 시간 비율입니다. 두 지표 모두 구역 대표점에 대해 계산합니다.</p>
-        </section>
-
-        <section class="panel chart-panel anchored" id="workplane-map" aria-labelledby="map-title">
-          <div class="panel-head">
-            <div><h3 id="map-title">작업면 조도 히트맵</h3><p id="fixture-spec"></p></div>
-            <div class="segments" id="map-mode" aria-label="히트맵 비교 방식"></div>
-          </div>
-          <div class="map-controls">
-            <p id="map-date"></p>
-            <div class="segments" id="map-hour" aria-label="시각"></div>
-          </div>
-          <div class="map-pair">
-            <article><h4 id="map-title-a"></h4><canvas id="map-a" width="460" height="305" role="img" aria-label="기준 작업면 조도 및 등기구 배치"></canvas><p id="map-stats-a" class="map-stats"></p></article>
-            <article><h4 id="map-title-b"></h4><canvas id="map-b" width="460" height="305" role="img" aria-label="비교 작업면 조도 및 등기구 배치"></canvas><p id="map-stats-b" class="map-stats"></p></article>
-          </div>
-          <div class="map-legend" aria-label="공통 조도 범례"><span>0</span><span>300</span><span>500</span><span>1,000</span><span>2,000+ lx</span></div>
-          <p class="chart-footnote">원은 천장 등기구입니다. 균제도 U₀는 작업면 격자의 최소 조도를 평균 조도로 나눈 값입니다. <a id="fixture-link">제조사 배광·사양 ↗</a></p>
         </section>
 
         <section class="panel chart-panel anchored" id="weather-comparison" aria-labelledby="weather-title">

@@ -6,17 +6,17 @@ const number = (value, places = 0) => new Intl.NumberFormat('ko-KR', {
 }).format(value);
 const uses = ['lighting', 'cooling', 'heating'];
 const useNames = {lighting: '조명', cooling: '냉방', heating: '난방'};
-const useColors = {lighting: '#9c543b', cooling: '#357776', heating: '#b48539'};
+const useColors = {lighting: '#436abc', cooling: '#2f7779', heating: '#b77a38'};
 const seasonNames = {winter: '겨울', spring: '봄', summer: '여름', autumn: '가을'};
 const zoneNames = {window: '창가', middle: '중앙', rear: '안쪽'};
-const zoneColors = {window: '#9c3e27', middle: '#276c69', rear: '#6c606e'};
+const zoneColors = {window: '#244aab', middle: '#307479', rear: '#695a89'};
 const featureNames = {
   wwr: '창면적비 (WWR)', vlt: '가시광선 투과율', shgc: '일사열 취득계수',
   u_value: '열관류율', dimming: '주광 디밍', blind: '블라인드 기준',
 };
-const selectedColor = '#9c3e27';
-const baselineColor = '#a09d90';
-const gridColor = '#e7e1d6';
+const selectedColor = '#244aab';
+const baselineColor = '#8a9ab6';
+const gridColor = '#dfe5ee';
 const charts = {};
 const defaults = {season: 'summer', shapMode: 'local', comparison: 'fixed', illuminance: 'daylight_lux',
   mapMode: 'layout', mapHour: 1, interactionMode: 'simulated'};
@@ -72,14 +72,9 @@ function bindControls(defaultCase) {
     state.comparison = event.target.value;
     update();
   });
-  options('season-options', Object.entries(seasonNames), state.season, (value) => {
-    state.season = value;
-    press('season-options', value);
-    const pair = currentPair();
-    drawWeekly(pair);
-    drawLighting(pair.selected);
-    drawMaps(pair);
-  });
+  for (const control of ['season-options', 'map-season']) {
+    options(control, Object.entries(seasonNames), state.season, setSeason);
+  }
   options('illuminance-options', [['daylight_lux', '주광만'], ['combined_lux', '전기조명 포함']],
     state.illuminance, (value) => {
       state.illuminance = value;
@@ -117,10 +112,21 @@ function bindControls(defaultCase) {
   syncControls();
 }
 
+function setSeason(season) {
+  state.season = season;
+  press('season-options', season);
+  press('map-season', season);
+  const pair = currentPair();
+  drawWeekly(pair);
+  drawLighting(pair.selected);
+  drawMaps(pair);
+}
+
 function syncControls() {
   press('wwr-options', state.wwr);
   press('blind-options', state.blind);
   press('season-options', state.season);
+  press('map-season', state.season);
   press('illuminance-options', state.illuminance);
   press('shap-options', state.shapMode);
   press('map-mode', state.mapMode);
@@ -176,7 +182,7 @@ function renderChart(id, type, data, options = {}) {
     responsive: true, maintainAspectRatio: false, animation: false,
     plugins: {
       legend: {display: false},
-      tooltip: {backgroundColor: '#2a2c25', padding: 10, cornerRadius: 7},
+      tooltip: {backgroundColor: '#182945', padding: 10, cornerRadius: 7},
     },
   };
   const config = Chart.helpers.merge({}, [common, options]);
@@ -235,7 +241,7 @@ function drawWeekly({selected, base}) {
   }));
   datasets.push({
     label: '기준 총전력', data: ref.lighting.map((value, i) => value + ref.cooling[i] + ref.heating[i]),
-    borderColor: '#42473c', backgroundColor: '#42473c', borderDash: [5, 4], yAxisID: 'reference',
+    borderColor: '#354f75', backgroundColor: '#354f75', borderDash: [5, 4], yAxisID: 'reference',
     order: -1, fill: false,
   });
   const maxPower = Math.max(...datasets[3].data,
@@ -293,7 +299,7 @@ function drawLighting(selected) {
   }));
   datasets.push({
     label: `목표 ${number(target)} lx`, data: week.timestamps.map(() => target),
-    borderColor: '#66685b', backgroundColor: '#66685b', borderDash: [4, 4], borderWidth: 1,
+    borderColor: '#586d88', backgroundColor: '#586d88', borderDash: [4, 4], borderWidth: 1,
     pointRadius: 0, pointHoverRadius: 0,
   });
   const maxLux = Math.max(target, ...zones.flatMap(({id}) =>
@@ -312,12 +318,12 @@ function drawLighting(selected) {
   });
 }
 
-const luxPalette = [[0, [22, 38, 73]], [300, [40, 99, 162]], [500, [19, 143, 140]],
-  [1000, [168, 187, 71]], [2000, [241, 182, 78]]];
+const luxPalette = [[0, [239, 242, 247]], [233, [87, 143, 204]],
+  [466, [37, 70, 152]], [700, [19, 34, 76]]];
 
 function luxColor(value) {
   const upper = luxPalette.findIndex(([threshold]) => threshold > value);
-  if (upper === -1) return 'rgb(241, 182, 78)';
+  if (upper === -1) return 'rgb(19, 34, 76)';
   const [min, from] = luxPalette[upper - 1];
   const [max, to] = luxPalette[upper];
   const weight = (value - min) / (max - min);
@@ -330,10 +336,12 @@ function paintMap(canvas, values, layout, scenario) {
   const [xs, ys] = model.grid;
   const [width, depth] = model.room;
   const left = 40, top = 33, scale = 38;
+  const mapWidth = 460, mapHeight = 305;
+  context.setTransform(canvas.width / mapWidth, 0, 0, canvas.height / mapHeight, 0, 0);
   const cellWidth = (xs[1] - xs[0]) * scale;
   const cellHeight = (ys[1] - ys[0]) * scale;
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = '#eee9df';
+  context.clearRect(0, 0, mapWidth, mapHeight);
+  context.fillStyle = '#f2f5fa';
   context.fillRect(left, top, width * scale, depth * scale);
   values.forEach((lx, index) => {
     const x = xs[index % xs.length], y = ys[Math.floor(index / xs.length)];
@@ -341,7 +349,7 @@ function paintMap(canvas, values, layout, scenario) {
     context.fillRect(left + x * scale - cellWidth / 2, top + y * scale - cellHeight / 2,
       cellWidth + 0.5, cellHeight + 0.5);
   });
-  context.strokeStyle = '#555d50';
+  context.strokeStyle = '#91a6cf';
   context.setLineDash([4, 4]);
   for (const y of [depth / 3, 2 * depth / 3]) {
     context.beginPath();
@@ -350,7 +358,7 @@ function paintMap(canvas, values, layout, scenario) {
     context.stroke();
   }
   context.setLineDash([]);
-  context.strokeStyle = '#3f584c';
+  context.strokeStyle = '#354c70';
   context.strokeRect(left, top, width * scale, depth * scale);
   context.lineWidth = 4;
   context.beginPath();
@@ -363,18 +371,18 @@ function paintMap(canvas, values, layout, scenario) {
     context.arc(left + x * scale, top + y * scale, 4, 0, Math.PI * 2);
     context.fillStyle = 'white';
     context.fill();
-    context.strokeStyle = '#272d25';
+    context.strokeStyle = '#142a4d';
     context.stroke();
   }
-  context.fillStyle = '#505648';
+  context.fillStyle = '#45536a';
   context.font = '12px sans-serif';
   context.textAlign = 'center';
   context.fillText(`남향 창면 · WWR ${number(100 * scenario.wwr)}%`, left + width * scale / 2, 21);
   context.fillText(`폭 ${width} m · 깊이 ${depth} m`, left + width * scale / 2, top + depth * scale + 24);
   canvas.onpointermove = (event) => {
     const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * canvas.width / rect.width;
-    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+    const x = (event.clientX - rect.left) * mapWidth / rect.width;
+    const y = (event.clientY - rect.top) * mapHeight / rect.height;
     const column = Math.round(((x - left) / scale - xs[0]) / (xs[1] - xs[0]));
     const row = Math.round(((y - top) / scale - ys[0]) / (ys[1] - ys[0]));
     canvas.title = xs[column] !== undefined && ys[row] !== undefined
@@ -397,7 +405,10 @@ function drawMaps({selected, base}) {
   const {fixture} = results.lighting_model;
   byId('fixture-spec').textContent = `${fixture.name} · 15대 × ${fixture.rated_w} W · ${number(fixture.lumens)} lm/대 · ${number(fixture.cct_k)} K · 작업면 ${fixture.workplane_m} m`;
   byId('fixture-link').href = fixture.product_url;
-  byId('map-date').textContent = `${dateLabel(week.timestamps[week.map_indices[state.mapHour]])} KST`;
+  byId('map-date').textContent = `${dateLabel(week.timestamps[week.map_indices[state.mapHour]])} KST · 작업면 ${fixture.workplane_m} m`;
+  byId('hero-comparison').textContent = state.mapMode === 'layout'
+    ? '기본 균등 배치 → 외곽 분산 배치'
+    : panels.map(([title]) => title).join(' → ');
   panels.forEach(([title, data, layout, scenario], i) => {
     const key = i === 0 ? 'a' : 'b';
     const values = data[state.mapHour];
@@ -405,6 +416,7 @@ function drawMaps({selected, base}) {
     const min = Math.min(...values);
     const max = Math.max(...values);
     const uniformity = average > 0 ? number(min / average, 2) : '—';
+    byId(`hero-uniformity-${key}`).textContent = uniformity;
     byId(`map-title-${key}`).textContent = title;
     byId(`map-stats-${key}`).textContent = `평균 ${number(average)} lx · 최소 ${number(min)} lx · 최대 ${number(max)} lx · U₀ ${uniformity}`;
     paintMap(byId(`map-${key}`), values, layout, scenario);
@@ -478,10 +490,10 @@ function drawPareto(selected) {
   const frontier = results.pareto_ids.map((id) => point(results.cases.find((item) => item.id === id)));
   byId('pareto-summary').textContent = `192개 조합 중 파레토 해 ${frontier.length}개 · 선택 조합 ${number(selected.annual_kwh, 1)} kWh/년, ${number(selected.peak_kw, 2)} kW`;
   renderChart('pareto-chart', 'scatter', {datasets: [
-    {data: all, label: '나머지 조합', backgroundColor: '#827f6e88', pointRadius: 3},
+    {data: all, label: '나머지 조합', backgroundColor: '#7b8da989', pointRadius: 3},
     {data: frontier, label: '파레토 해', showLine: true, borderColor: '#2c715f',
       backgroundColor: '#2c715f', pointRadius: 6},
-    {data: [point(selected)], label: '선택 조합', backgroundColor: '#9c3e27', pointRadius: 8},
+    {data: [point(selected)], label: '선택 조합', backgroundColor: '#244aab', pointRadius: 8},
   ]}, {
     onClick: (_event, active, chart) => {
       if (!active.length) return;
@@ -506,7 +518,7 @@ function drawInteraction() {
     : `디밍의 평균 냉방 피크 절감 · WWR ${number(100 * start.wwr)}%에서 ${number(start.off_kw - start.on_kw, 2)} kW, WWR ${number(100 * end.wwr)}%에서 ${number(end.off_kw - end.on_kw, 2)} kW`;
   renderChart('interaction-chart', 'line', {
     labels: rows.map((row) => `${number(100 * row.wwr)}%`),
-    datasets: [['off', '디밍 끔', '#9c3e27'], ['on', '디밍 켬', '#286a66']].map(([key, label, color]) => ({
+    datasets: [['off', '디밍 끔', '#244aab'], ['on', '디밍 켬', '#286a66']].map(([key, label, color]) => ({
       label, data: rows.map((row) => row[`${shap ? 'shap_' : ''}${key}_kw`]),
       borderColor: color, backgroundColor: color, pointRadius: 4,
     })),
@@ -522,7 +534,7 @@ function drawShap(selected) {
   const ordered = [...results.feature_order].sort((a, b) =>
     results.shap.annual.share_pct[b] - results.shap.annual.share_pct[a]);
   const definitions = [
-    ['annual', '연간 전력', selectedColor], ['peak', '동시 피크', '#526959'],
+    ['annual', '연간 전력', selectedColor], ['peak', '동시 피크', '#537479'],
   ];
   const datasets = definitions.map(([key, label, color]) => {
     const stats = results.shap[key];
@@ -613,7 +625,7 @@ async function initialize() {
     if (!window.Chart) throw new Error('차트 라이브러리를 불러오지 못했습니다.');
     Chart.defaults.font.family = 'Geist, Noto Sans KR, Malgun Gothic, sans-serif';
     Chart.defaults.font.size = 11;
-    Chart.defaults.color = '#5d6055';
+    Chart.defaults.color = '#54627a';
     const response = await fetch('./data/results.json');
     if (!response.ok) throw new Error(`결과 데이터 요청 실패 (HTTP ${response.status})`);
     results = await response.json();
@@ -623,7 +635,7 @@ async function initialize() {
     Object.assign(state, defaultCase);
     bindControls(defaultCase);
     displayMetadata();
-    byId('study').hidden = false;
+    for (const id of ['scenario-results', 'workplane-map', 'hero-highlight']) byId(id).hidden = false;
     update();
     drawInteraction();
     byId('status').hidden = true;
@@ -632,7 +644,7 @@ async function initialize() {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   } catch (error) {
-    byId('study').hidden = true;
+    for (const id of ['scenario-results', 'workplane-map', 'hero-highlight']) byId(id).hidden = true;
     byId('status').dataset.state = 'error';
     byId('status-message').textContent = error.message;
     byId('retry-load').hidden = false;
