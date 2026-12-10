@@ -11,7 +11,7 @@
 - **판단** · 연간 전력량과 설비 용량에 영향을 주는 최대 1시간 전력을 별도 지표로 비교했습니다.
 - **검증** · 같은 설계 조합을 ASOS 기반 기상과 ERA5로 각각 계산해 연간 전력량과 피크 예측의 기상 민감도를 확인했습니다.
 
-[1페이지 설계 리포트](https://seoul-daylight-hvac.pages.dev/report.html) · [공개 대시보드 열기](https://seoul-daylight-hvac.pages.dev/) · [확장 사례 · BIPV 추천안 검증](https://seoul-bipv-lab.pages.dev/#validation)
+[1페이지 설계 리포트](https://seoul-daylight-hvac.pages.dev/report.html) · [공개 대시보드 열기](https://seoul-daylight-hvac.pages.dev/) · [확장 사례 · BIPV 추천안 검증](https://seoul-bipv-lab.pages.dev/#validation) · [BIPV GitHub (비공개)](https://github.com/ji0eeeee/seoul-bipv-lab)
 
 <p align="center">
   <a href="https://seoul-daylight-hvac.pages.dev/#workplane-map"><img src="docs/dashboard-preview.png" width="920" alt="대시보드의 작업면 조도 히트맵. 기본 배치의 균제도 0.68, 외곽 분산 배치의 균제도 0.86을 비교합니다."></a>
